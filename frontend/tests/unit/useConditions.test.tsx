@@ -126,4 +126,29 @@ describe("useConditions", () => {
     await waitFor(() => expect(getConditions).toHaveBeenCalledTimes(3));
     expect(showConditionsNotification).toHaveBeenCalledTimes(1);
   });
+
+  it("notifies again for a recurring alert once it has cleared back to ok in between", async () => {
+    vi.mocked(getConditions)
+      .mockResolvedValueOnce(SUCCESS_WARNING)
+      .mockResolvedValueOnce(SUCCESS_OK)
+      .mockResolvedValueOnce(SUCCESS_WARNING);
+    const geo: GeolocationState = { status: "denied" };
+
+    const { result } = renderHook(() => useConditions(geo));
+
+    await waitFor(() => expect(result.current.data).toEqual(SUCCESS_WARNING));
+    expect(showConditionsNotification).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current.refetch();
+    });
+    await waitFor(() => expect(result.current.data).toEqual(SUCCESS_OK));
+    expect(showConditionsNotification).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current.refetch();
+    });
+    await waitFor(() => expect(getConditions).toHaveBeenCalledTimes(3));
+    expect(showConditionsNotification).toHaveBeenCalledTimes(2);
+  });
 });

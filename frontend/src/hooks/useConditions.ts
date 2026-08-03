@@ -41,10 +41,17 @@ export function useConditions(geolocation: GeolocationState): UseConditionsResul
         setData(result);
         setStatus("success");
 
-        const signature = alertSignature(result.alert);
-        if (result.alert.level !== "ok" && signature !== lastNotifiedSignatureRef.current) {
-          lastNotifiedSignatureRef.current = signature;
-          showConditionsNotification(result.alert, result.location);
+        if (result.alert.level === "ok") {
+          // Clear so a *recurring* alert (e.g. AQI dips below the threshold
+          // for one refresh, then crosses back) notifies again instead of
+          // being silently deduped against a stale signature.
+          lastNotifiedSignatureRef.current = null;
+        } else {
+          const signature = alertSignature(result.alert);
+          if (signature !== lastNotifiedSignatureRef.current) {
+            lastNotifiedSignatureRef.current = signature;
+            showConditionsNotification(result.alert, result.location);
+          }
         }
       } catch (error) {
         if (requestId !== latestRequestIdRef.current) {

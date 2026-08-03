@@ -15,14 +15,21 @@ def cache_key(latitude: float, longitude: float) -> tuple[float, float]:
     return (round(latitude, CACHE_KEY_PRECISION), round(longitude, CACHE_KEY_PRECISION))
 
 
+# Upper bound on distinct cache entries. Without this, a caller that varies
+# lat/lon slightly on every request (bypassing the rounded cache key) could
+# grow the store without limit for the life of the process.
+DEFAULT_MAX_ENTRIES = 512
+
+
 class TTLCache:
     """In-memory, process-lifetime-only cache. Never persisted to disk, so no
     location history survives a restart -- this is intentional (see the
     "no data leaked" / stateless requirement).
     """
 
-    def __init__(self, ttl_seconds: int) -> None:
+    def __init__(self, ttl_seconds: int, max_entries: int = DEFAULT_MAX_ENTRIES) -> None:
         self._ttl_seconds = ttl_seconds
+        self._max_entries = max_entries
         self._store: dict[tuple[float, float], tuple[float, ConditionsResponse]] = {}
 
     def get(self, key: tuple[float, float], *, now: float | None = None) -> ConditionsResponse | None:
@@ -36,6 +43,9 @@ class TTLCache:
         return value
 
     def set(self, key: tuple[float, float], value: ConditionsResponse, *, now: float | None = None) -> None:
+        if key not in self._store and len(self._store) >= self._max_entries:
+            oldest_key = next(iter(self._store))
+            del self._store[oldest_key]
         self._store[key] = (now if now is not None else time.monotonic(), value)
 
     def clear(self) -> None:
