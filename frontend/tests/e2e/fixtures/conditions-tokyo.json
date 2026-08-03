@@ -1,0 +1,32 @@
+{
+  "location": {
+    "latitude": 35.6895,
+    "longitude": 139.69171,
+    "source": "browser",
+    "city": null,
+    "is_fallback": false
+  },
+  "weather": {
+    "temperature_c": 15.0,
+    "wind_speed_kmh": 8.0,
+    "weather_code": 2,
+    "description": "Partly cloudy",
+    "error": null
+  },
+  "air_quality": {
+    "us_aqi": 30,
+    "european_aqi": 15,
+    "pm2_5": 5.0,
+    "pm10": 8.0,
+    "ozone": 20.0,
+    "category": "Good",
+    "category_color": "green",
+    "error": null
+  },
+  "alert": {
+    "level": "ok",
+    "reasons": []
+  },
+  "partial": false,
+  "fetched_at": "2026-08-03T00:00:00Z"
+}

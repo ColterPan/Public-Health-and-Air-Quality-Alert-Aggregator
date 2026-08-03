@@ -10,6 +10,10 @@ your location can't be determined.
 - **Auto-locates you**: browser geolocation first (most accurate, asks your
   permission), falls back to IP-based geolocation, then to Singapore as a
   last resort.
+- **Search any place**: type a city/place name to look up its conditions
+  instead of (or in addition to) your own location, via Open-Meteo's free
+  geocoding API. The selection sticks across refreshes until you switch back
+  to "Use my location."
 - **Current conditions**: temperature, wind, weather description, and US AQI
   (with the standard EPA category and color) from
   [Open-Meteo](https://open-meteo.com/) — free, no API key required.
@@ -31,13 +35,19 @@ frontend/  React + TypeScript + Vite dashboard — geolocation, fetch +
            Zod-validated API client, alert banner, OS notifications
 ```
 
-The backend exposes a single endpoint, `GET /api/conditions?lat=&lon=`. If
-`lat`/`lon` are omitted, the backend resolves a location itself (IP
-geolocation, then Singapore). It always returns HTTP 200, even when an
-upstream API fails — a failed weather or air-quality fetch degrades the
-response (`partial: true`, a per-field `error`) instead of breaking the
-whole request, so the frontend always has something to render. The
-alert-evaluation logic (`backend/src/app/services/alerts.py`) is a pure
+The backend exposes two endpoints:
+
+- `GET /api/conditions?lat=&lon=` — if `lat`/`lon` are omitted, the backend
+  resolves a location itself (IP geolocation, then Singapore). It always
+  returns HTTP 200, even when an upstream API fails — a failed weather or
+  air-quality fetch degrades the response (`partial: true`, a per-field
+  `error`) instead of breaking the whole request, so the frontend always has
+  something to render.
+- `GET /api/locations/search?query=` — proxies Open-Meteo's geocoding API
+  for the location-search feature; same graceful-degradation contract
+  (always 200, empty `results` + an `error` string on upstream failure).
+
+The alert-evaluation logic (`backend/src/app/services/alerts.py`) is a pure
 function with no I/O, so it's exhaustively unit-tested at every threshold
 boundary.
 
@@ -55,6 +65,10 @@ what happens to your data:
   your public IP address. This is the one case where your IP is sent to a
   third party; if you'd rather avoid that entirely, just grant the browser
   location permission, or run with browser geolocation only.
+- **Location search queries** (whatever you type into the search box) are
+  sent from your browser to your backend, which forwards them to
+  Open-Meteo's geocoding API to look up matching places. Nothing you search
+  is stored anywhere.
 - **No accounts, no database, no history.** The backend keeps only an
   in-memory cache (a few minutes' TTL) to avoid hammering the free APIs on
   repeated refresh clicks; it's cleared on restart and never touches disk.
@@ -116,6 +130,10 @@ Backend on `http://localhost:8000`, frontend on `http://localhost:4173`.
    demand only** — there's no background scheduler, so you won't get
    alerted unless the app is open and you (or a future automation) trigger
    a refresh. See [Known limitations](#known-limitations--future-work).
+4. Want conditions somewhere else? Type a place name into the search box
+   near the top. Pick a result to switch the whole app to that location —
+   it stays selected across refreshes until you click **Use my location
+   instead** to go back to your detected location.
 
 ## Testing
 
@@ -161,7 +179,8 @@ live third-party API.
   as a best-effort fallback; if it's ever throttled, the app falls back to
   Singapore rather than failing.
 - Not built (intentionally out of scope): email/SMS alerts, historical
-  trend charts, multi-location support, user accounts.
+  trend charts, saved/favorite locations, viewing multiple locations at
+  once, user accounts.
 
 ## Tech stack & why
 

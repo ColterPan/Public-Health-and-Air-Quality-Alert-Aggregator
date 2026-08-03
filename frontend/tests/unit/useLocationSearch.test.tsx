@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../src/api/apiError";
 
@@ -77,7 +77,7 @@ describe("useLocationSearch", () => {
       await vi.advanceTimersByTimeAsync(400);
     });
 
-    await waitFor(() => expect(result.current.status).toBe("success"));
+    expect(result.current.status).toBe("success");
     expect(result.current.results).toEqual(SAMPLE_RESULTS);
   });
 
@@ -92,7 +92,7 @@ describe("useLocationSearch", () => {
       await vi.advanceTimersByTimeAsync(400);
     });
 
-    await waitFor(() => expect(result.current.status).toBe("error"));
+    expect(result.current.status).toBe("error");
     expect(result.current.errorMessage).toBe("search broke");
   });
 
@@ -107,7 +107,7 @@ describe("useLocationSearch", () => {
       await vi.advanceTimersByTimeAsync(400);
     });
 
-    await waitFor(() => expect(result.current.status).toBe("error"));
+    expect(result.current.status).toBe("error");
     expect(result.current.errorMessage).toBe("Location search failed.");
   });
 

@@ -42,6 +42,16 @@ describe("ConditionsCard", () => {
     expect(screen.getByText("Singapore")).toBeInTheDocument();
   });
 
+  it("prefers locationLabelOverride over both city and coordinates", () => {
+    const data: ConditionsResponse = {
+      ...baseResponse,
+      location: { ...baseResponse.location, city: "Singapore" },
+    };
+    render(<ConditionsCard data={data} locationLabelOverride="Tokyo, Tokyo, Japan" />);
+    expect(screen.getByText("Tokyo, Tokyo, Japan")).toBeInTheDocument();
+    expect(screen.queryByText("Singapore")).not.toBeInTheDocument();
+  });
+
   it("formats temperature and wind speed", () => {
     render(<ConditionsCard data={baseResponse} />);
     expect(screen.getByText("28.5°C")).toBeInTheDocument();
