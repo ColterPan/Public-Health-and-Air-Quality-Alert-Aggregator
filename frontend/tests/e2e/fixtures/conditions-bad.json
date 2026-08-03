@@ -1,0 +1,35 @@
+{
+  "location": {
+    "latitude": 1.35,
+    "longitude": 103.82,
+    "source": "browser",
+    "city": null,
+    "is_fallback": false
+  },
+  "weather": {
+    "temperature_c": 27.0,
+    "wind_speed_kmh": 15.0,
+    "weather_code": 95,
+    "description": "Thunderstorm",
+    "error": null
+  },
+  "air_quality": {
+    "us_aqi": 165,
+    "european_aqi": 90,
+    "pm2_5": 60.0,
+    "pm10": 80.0,
+    "ozone": 40.0,
+    "category": "Unhealthy",
+    "category_color": "red",
+    "error": null
+  },
+  "alert": {
+    "level": "warning",
+    "reasons": [
+      "Air quality is Unhealthy (AQI 165)",
+      "Severe weather expected: Thunderstorm"
+    ]
+  },
+  "partial": false,
+  "fetched_at": "2026-08-03T00:00:00Z"
+}
