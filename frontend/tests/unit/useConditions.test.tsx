@@ -151,4 +151,56 @@ describe("useConditions", () => {
     await waitFor(() => expect(getConditions).toHaveBeenCalledTimes(3));
     expect(showConditionsNotification).toHaveBeenCalledTimes(2);
   });
+
+  describe("manual location override", () => {
+    it("fetches with the override coordinates instead of geolocation when both are present", async () => {
+      vi.mocked(getConditions).mockResolvedValue(SUCCESS_OK);
+      const geo: GeolocationState = { status: "success", coords: { latitude: 1.35, longitude: 103.82 } };
+      const override = { latitude: 35.6895, longitude: 139.69171 };
+
+      renderHook(() => useConditions(geo, override));
+
+      await waitFor(() => expect(getConditions).toHaveBeenCalledWith(override));
+    });
+
+    it("ignores idle/loading geolocation and fetches immediately when an override is set", async () => {
+      vi.mocked(getConditions).mockResolvedValue(SUCCESS_OK);
+      const geo: GeolocationState = { status: "loading" };
+      const override = { latitude: 35.6895, longitude: 139.69171 };
+
+      renderHook(() => useConditions(geo, override));
+
+      await waitFor(() => expect(getConditions).toHaveBeenCalledWith(override));
+    });
+
+    it("reverts to geolocation-derived coordinates once the override is cleared", async () => {
+      vi.mocked(getConditions).mockResolvedValue(SUCCESS_OK);
+      const geo: GeolocationState = { status: "success", coords: { latitude: 1.35, longitude: 103.82 } };
+      const override = { latitude: 35.6895, longitude: 139.69171 };
+
+      const { rerender } = renderHook(
+        ({ o }: { o: { latitude: number; longitude: number } | null }) => useConditions(geo, o),
+        { initialProps: { o: override as { latitude: number; longitude: number } | null } },
+      );
+      await waitFor(() => expect(getConditions).toHaveBeenLastCalledWith(override));
+
+      rerender({ o: null });
+      await waitFor(() => expect(getConditions).toHaveBeenLastCalledWith({ latitude: 1.35, longitude: 103.82 }));
+    });
+
+    it("refetch respects the currently active override", async () => {
+      vi.mocked(getConditions).mockResolvedValue(SUCCESS_OK);
+      const geo: GeolocationState = { status: "denied" };
+      const override = { latitude: 35.6895, longitude: 139.69171 };
+
+      const { result } = renderHook(() => useConditions(geo, override));
+      await waitFor(() => expect(getConditions).toHaveBeenCalledTimes(1));
+
+      act(() => {
+        result.current.refetch();
+      });
+      await waitFor(() => expect(getConditions).toHaveBeenCalledTimes(2));
+      expect(getConditions).toHaveBeenLastCalledWith(override);
+    });
+  });
 });
