@@ -31,7 +31,10 @@ class Settings(BaseSettings):
 
     open_meteo_weather_url: str = "https://api.open-meteo.com/v1/forecast"
     open_meteo_air_quality_url: str = "https://air-quality-api.open-meteo.com/v1/air-quality"
+    open_meteo_geocoding_url: str = "https://geocoding-api.open-meteo.com/v1/search"
     ip_geolocation_url: str = "https://ipapi.co/json/"
+
+    location_search_result_count: int = 8
 
 
 @lru_cache

@@ -57,3 +57,16 @@ class ConditionsResponse(BaseModel):
     alert: AlertResult
     partial: bool
     fetched_at: datetime
+
+
+class LocationSearchResult(BaseModel):
+    name: str
+    country: str | None = None
+    admin1: str | None = None
+    latitude: float
+    longitude: float
+
+
+class LocationSearchResponse(BaseModel):
+    results: list[LocationSearchResult] = Field(default_factory=list)
+    error: str | None = None

@@ -1,17 +1,8 @@
 import { conditionsResponseSchema, type ConditionsResponse } from "../types/conditions";
+import { getApiBaseUrl } from "./apiBase";
+import { ApiError } from "./apiError";
 
-const DEFAULT_API_BASE_URL = "http://localhost:8000";
-
-export class ApiError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
-
-function getApiBaseUrl(): string {
-  return import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL;
-}
+export { ApiError } from "./apiError";
 
 export interface Coordinates {
   latitude: number;

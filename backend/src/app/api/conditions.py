@@ -4,10 +4,11 @@ import asyncio
 from datetime import UTC, datetime
 
 import httpx
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query
 
 from app.cache import TTLCache, cache_key
 from app.config import Settings, get_settings
+from app.deps import get_cache, get_http_client
 from app.models import ConditionsResponse
 from app.services.air_quality import get_current_air_quality
 from app.services.alerts import evaluate_alert
@@ -15,16 +16,6 @@ from app.services.geolocation import resolve_location
 from app.services.weather import get_current_weather
 
 router = APIRouter()
-
-
-def get_http_client(request: Request) -> httpx.AsyncClient:
-    client: httpx.AsyncClient = request.app.state.http_client
-    return client
-
-
-def get_cache(request: Request) -> TTLCache:
-    cache: TTLCache = request.app.state.cache
-    return cache
 
 
 @router.get("/api/conditions", response_model=ConditionsResponse)

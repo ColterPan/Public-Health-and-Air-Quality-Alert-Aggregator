@@ -53,6 +53,71 @@ body {
   gap: 0.5rem;
 }
 
+.app__location-picker {
+  margin-bottom: 1.25rem;
+}
+
+.app__selected-location {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.app__link-button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  font-size: inherit;
+}
+
+.location-search {
+  position: relative;
+}
+
+.location-search__input {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--fg);
+}
+
+.location-search__status {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.location-search__status--error {
+  color: #c0392b;
+}
+
+.location-search__results {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--card-bg);
+}
+
+.location-search__results li + li {
+  border-top: 1px solid var(--border);
+}
+
+.location-search__results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
 button {
   font: inherit;
   padding: 0.5rem 0.9rem;

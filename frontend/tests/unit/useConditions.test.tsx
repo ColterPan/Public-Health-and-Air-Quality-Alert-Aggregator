@@ -53,7 +53,7 @@ describe("useConditions", () => {
 
   it("does not fetch while geolocation is idle or loading", () => {
     const { rerender } = renderHook(
-      ({ geo }: { geo: GeolocationState }) => useConditions(geo),
+      ({ geo }: { geo: GeolocationState }) => useConditions(geo, null),
       { initialProps: { geo: { status: "idle" } as GeolocationState } },
     );
     expect(getConditions).not.toHaveBeenCalled();
@@ -66,7 +66,7 @@ describe("useConditions", () => {
     vi.mocked(getConditions).mockResolvedValue(SUCCESS_OK);
     const geo: GeolocationState = { status: "success", coords: { latitude: 1.35, longitude: 103.82 } };
 
-    const { result } = renderHook(() => useConditions(geo));
+    const { result } = renderHook(() => useConditions(geo, null));
 
     await waitFor(() => expect(result.current.status).toBe("success"));
     expect(getConditions).toHaveBeenCalledWith({ latitude: 1.35, longitude: 103.82 });
@@ -77,7 +77,7 @@ describe("useConditions", () => {
     vi.mocked(getConditions).mockResolvedValue(SUCCESS_OK);
     const geo: GeolocationState = { status: "denied" };
 
-    renderHook(() => useConditions(geo));
+    renderHook(() => useConditions(geo, null));
 
     await waitFor(() => expect(getConditions).toHaveBeenCalledWith(null));
   });
@@ -86,7 +86,7 @@ describe("useConditions", () => {
     vi.mocked(getConditions).mockRejectedValue(new ApiError("boom"));
     const geo: GeolocationState = { status: "denied" };
 
-    const { result } = renderHook(() => useConditions(geo));
+    const { result } = renderHook(() => useConditions(geo, null));
 
     await waitFor(() => expect(result.current.status).toBe("error"));
     expect(result.current.errorMessage).toBe("boom");
@@ -96,7 +96,7 @@ describe("useConditions", () => {
     vi.mocked(getConditions).mockRejectedValue(new Error("weird"));
     const geo: GeolocationState = { status: "denied" };
 
-    const { result } = renderHook(() => useConditions(geo));
+    const { result } = renderHook(() => useConditions(geo, null));
 
     await waitFor(() => expect(result.current.status).toBe("error"));
     expect(result.current.errorMessage).toMatch(/something went wrong/i);
@@ -109,7 +109,7 @@ describe("useConditions", () => {
       .mockResolvedValueOnce(SUCCESS_WARNING);
     const geo: GeolocationState = { status: "denied" };
 
-    const { result } = renderHook(() => useConditions(geo));
+    const { result } = renderHook(() => useConditions(geo, null));
 
     await waitFor(() => expect(result.current.data).toEqual(SUCCESS_OK));
     expect(showConditionsNotification).not.toHaveBeenCalled();
@@ -134,7 +134,7 @@ describe("useConditions", () => {
       .mockResolvedValueOnce(SUCCESS_WARNING);
     const geo: GeolocationState = { status: "denied" };
 
-    const { result } = renderHook(() => useConditions(geo));
+    const { result } = renderHook(() => useConditions(geo, null));
 
     await waitFor(() => expect(result.current.data).toEqual(SUCCESS_WARNING));
     expect(showConditionsNotification).toHaveBeenCalledTimes(1);

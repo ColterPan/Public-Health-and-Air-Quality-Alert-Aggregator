@@ -3,6 +3,11 @@ import type { ConditionsResponse } from "../types/conditions";
 
 interface ConditionsCardProps {
   data: ConditionsResponse;
+  /** Overrides the displayed location name -- used when the conditions were
+   * fetched for a manually searched/selected place rather than the
+   * detected/geolocated one, since the backend has no way to know that a
+   * client-supplied lat/lon came from a search pick vs. real geolocation. */
+  locationLabelOverride?: string;
 }
 
 const LOCATION_SOURCE_NOTICE: Record<string, string> = {
@@ -10,9 +15,12 @@ const LOCATION_SOURCE_NOTICE: Record<string, string> = {
   fallback: "Could not determine your location; showing Singapore instead.",
 };
 
-export function ConditionsCard({ data }: ConditionsCardProps) {
+export function ConditionsCard({ data, locationLabelOverride }: ConditionsCardProps) {
   const { location, weather, air_quality: airQuality, partial } = data;
-  const locationLabel = location.city ?? `${location.latitude.toFixed(2)}, ${location.longitude.toFixed(2)}`;
+  const locationLabel =
+    locationLabelOverride ??
+    location.city ??
+    `${location.latitude.toFixed(2)}, ${location.longitude.toFixed(2)}`;
   const sourceNotice = LOCATION_SOURCE_NOTICE[location.source];
 
   return (

@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.conditions import router as conditions_router
+from app.api.locations import router as locations_router
 from app.cache import TTLCache
 from app.config import get_settings
 
@@ -35,6 +36,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(conditions_router)
+    app.include_router(locations_router)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
