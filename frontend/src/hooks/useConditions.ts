@@ -17,10 +17,7 @@ function alertSignature(alert: AlertResult): string {
   return `${alert.level}:${alert.reasons.join("|")}`;
 }
 
-function resolveCoords(geolocation: GeolocationState, override: Coordinates | null): Coordinates | null {
-  if (override) {
-    return override;
-  }
+function geolocationCoords(geolocation: GeolocationState): Coordinates | null {
   return geolocation.status === "success" ? geolocation.coords : null;
 }
 
@@ -34,6 +31,15 @@ export function useConditions(geolocation: GeolocationState, override: Coordinat
   const [data, setData] = useState<ConditionsResponse | null>(null);
   const [status, setStatus] = useState<FetchStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Depend on the override's *values*, never its object identity. Callers
+  // routinely build this object inline (`{ latitude, longitude }` in a render
+  // body), which produces a fresh identity every render; keying the effect on
+  // identity would re-fetch on every render, and each fetch's setState would
+  // re-render, looping forever and visibly flickering the UI.
+  const overrideLat = override?.latitude ?? null;
+  const overrideLon = override?.longitude ?? null;
+  const hasOverride = overrideLat !== null && overrideLon !== null;
 
   // Guards against a slower, earlier request overwriting a later one, and
   // dedupes repeat notifications for an unchanged alert across refreshes.
@@ -77,15 +83,19 @@ export function useConditions(geolocation: GeolocationState, override: Coordinat
   }, []);
 
   useEffect(() => {
-    if (!override && (geolocation.status === "idle" || geolocation.status === "loading")) {
+    if (!hasOverride && (geolocation.status === "idle" || geolocation.status === "loading")) {
       return;
     }
-    void fetchConditions(resolveCoords(geolocation, override));
-  }, [geolocation, override, fetchConditions]);
+    void fetchConditions(
+      hasOverride ? { latitude: overrideLat, longitude: overrideLon } : geolocationCoords(geolocation),
+    );
+  }, [geolocation, hasOverride, overrideLat, overrideLon, fetchConditions]);
 
   const refetch = useCallback(() => {
-    void fetchConditions(resolveCoords(geolocation, override));
-  }, [geolocation, override, fetchConditions]);
+    void fetchConditions(
+      hasOverride ? { latitude: overrideLat, longitude: overrideLon } : geolocationCoords(geolocation),
+    );
+  }, [geolocation, hasOverride, overrideLat, overrideLon, fetchConditions]);
 
   return { data, status, errorMessage, refetch };
 }

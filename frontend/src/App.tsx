@@ -25,10 +25,9 @@ function formatSelectedLabel(result: LocationSearchResult): string {
 export function App() {
   const geolocation = useGeolocation();
   const [selectedLocation, setSelectedLocation] = useState<SelectedLocation | null>(null);
-  const override = selectedLocation
-    ? { latitude: selectedLocation.latitude, longitude: selectedLocation.longitude }
-    : null;
-  const { data, status, errorMessage, refetch } = useConditions(geolocation, override);
+  // Pass the state object straight through: its identity is stable between
+  // renders, and `SelectedLocation` already satisfies `Coordinates`.
+  const { data, status, errorMessage, refetch } = useConditions(geolocation, selectedLocation);
 
   const [notificationStatus, setNotificationStatus] = useState<NotificationStatus>(() =>
     isNotificationSupported() ? Notification.permission : "unsupported",

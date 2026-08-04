@@ -202,5 +202,50 @@ describe("useConditions", () => {
       await waitFor(() => expect(getConditions).toHaveBeenCalledTimes(2));
       expect(getConditions).toHaveBeenLastCalledWith(override);
     });
+
+    it("does not refetch in a loop when the caller passes a new override object each render", async () => {
+      // Regression: App.tsx builds `override` as a fresh object literal on
+      // every render. If the effect keys on object identity rather than the
+      // lat/lon values, every fetch's setState re-renders, produces a new
+      // object, and re-triggers the effect -- an infinite fetch loop that
+      // pins the UI on "Checking conditions..." and visibly flickers.
+      vi.mocked(getConditions).mockResolvedValue(SUCCESS_OK);
+      const geo: GeolocationState = { status: "denied" };
+
+      const { result, rerender } = renderHook(() =>
+        // New object identity, identical values -- exactly what App.tsx does.
+        useConditions(geo, { latitude: 35.6895, longitude: 139.69171 }),
+      );
+
+      await waitFor(() => expect(result.current.status).toBe("success"));
+
+      // Force extra renders the way real state updates would.
+      rerender();
+      rerender();
+      await waitFor(() => expect(result.current.status).toBe("success"));
+
+      expect(getConditions).toHaveBeenCalledTimes(1);
+    });
+
+    it("refetches exactly once when the override changes to a different place", async () => {
+      vi.mocked(getConditions).mockResolvedValue(SUCCESS_OK);
+      const geo: GeolocationState = { status: "denied" };
+
+      const { rerender } = renderHook(
+        ({ lat, lon }: { lat: number; lon: number }) =>
+          useConditions(geo, { latitude: lat, longitude: lon }),
+        { initialProps: { lat: 35.6895, lon: 139.69171 } },
+      );
+      await waitFor(() => expect(getConditions).toHaveBeenCalledTimes(1));
+
+      rerender({ lat: 1.4927, lon: 103.7414 });
+      await waitFor(() => expect(getConditions).toHaveBeenCalledTimes(2));
+      expect(getConditions).toHaveBeenLastCalledWith({ latitude: 1.4927, longitude: 103.7414 });
+
+      // Re-rendering with the same values must not trigger a third fetch.
+      rerender({ lat: 1.4927, lon: 103.7414 });
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(getConditions).toHaveBeenCalledTimes(2);
+    });
   });
 });
