@@ -5,6 +5,19 @@ weather at your location and prominently alerts you — in the browser and as
 a native OS notification — when conditions are bad. Defaults to Singapore if
 your location can't be determined.
 
+## Screenshots
+
+_Shown with the same sample API responses the end-to-end tests use, so no live weather call was needed._
+
+![Bad conditions: a red warning banner lists every reason, next to the current reading and AQI badge](docs/screenshots/aq-warning.png)
+*Bad conditions: a red warning banner lists every reason, next to the current reading and AQI badge*
+
+![Search any city instead of your own location](docs/screenshots/aq-search.png)
+*Search any city instead of your own location*
+
+![Phone layout](docs/screenshots/aq-phone.png)
+*Phone layout*
+
 ## Features
 
 - **Auto-locates you**: browser geolocation first (most accurate, asks your
